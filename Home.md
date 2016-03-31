@@ -258,3 +258,24 @@ tempo.Tango [ [ "art"; "sing" ]; [ "noun" ] ]
 ```
 
 Here, the expression does not say anything about `sing` symbols. The run will not fail when it encounters an input symbol it doesn't understand, but in the return value, it will only return the `art` which it could match.
+
+## Infinite matches
+Internally, the linear temporal logic expression is converted to a specific type of automaton called a Büchi automaton. Büchi automata has the property that they run infinitely. This is convenient when dealing with time and having to talk about points in the future: *p at some point in time*, *p at all points in time*.
+
+The infinite nature of the automaton can however give some unexpected results. This becomes more apparent if we take a closer look at the example expression `art ? ( adj W noun )`. This is converted to the following Büchi automaton.
+
+![](https://github.com/maate/tempo-tango/blob/master/docs/np-example.png)
+
+Superficially, it looks as we would expect. But note the endless loop on the node with ID 0000 in the bottom. This matches any symbol. As a consequence, the following expression will match (as intended):
+
+* `[ [ art ]; [ adj ] ]`
+* `[ [ art ]; [ adj ]; [ adj ] ]`
+* `[ [ art ]; [ adj ]; [ adj ]; [ noun ] ]`
+* `[ [ art ]; [ noun ] ]`
+
+But what might be unexpected is that the following expressions will also match:
+
+* `[ [ art ]; [ adj ]; [ adj ]; [ noun ]; [ verb ]; [ anothersentence ] ]`
+* `[ [ art ]; [ noun ]; [ art ] ]`
+
+This is due to the infinite nature of the automaton (specifically the endless loop on node `0000` in the automaton). In you expressions, you need to carefully work around this.
